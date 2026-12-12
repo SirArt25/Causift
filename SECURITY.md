@@ -22,7 +22,25 @@ execution artifacts out of the report. Maintainers will coordinate triage, remed
 the disclosure timeline through the private report. Give maintainers time to investigate and
 agree on a disclosure date before publishing details.
 
-## Requirements for future execution data handling
+## Local recordings
+
+Run only scripts you trust. The script inherits your working directory, environment, and
+account permissions. It can access files and the network. The timeout covers the direct
+Python process. Processes started by the script may continue independently.
+
+The v1 JSON contains a schema version, the process exit code, the Python version, and the
+name and boolean value of an optional flag you supply. Choose a non-sensitive name. Script
+arguments, paths, stdout, stderr, and unrelated environment values are excluded. Causift
+keeps the evidence local and sends no telemetry.
+
+Choose a private local directory with hard-link support. Causift stages the recording there
+and publishes it under a new filename after the child exits. Existing files are protected
+against replacement. You control retention by deleting these files. Review contents before
+sharing. The `diff` command reads up to 4096 bytes of UTF-8 JSON per file plus one byte to
+detect oversize input. It rejects unknown fields, duplicate keys, and unsupported schemas.
+It never runs programs described in input files.
+
+## Requirements for execution data handling
 
 - Minimize collected environment data. Persist only explicitly selected fields, and redact
   sensitive values before they reach storage, logs, output, or reports.

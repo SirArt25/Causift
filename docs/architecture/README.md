@@ -5,9 +5,17 @@ investigation may draw on configuration, dependencies, runtime behavior, perform
 effects, and artifacts. Reports should make the provenance of relevant observations clear
 and indicate uncertainty when evaluating plausible explanations.
 
-The current package contains the CLI entry points. The console script and `python -m causift`
-delegate to `causift.cli.main`. The package reads its version from installed metadata.
-Development and release verification tooling lives outside the package.
+The console script and `python -m causift` delegate to `causift.cli.main`. The package reads
+its version from installed metadata. Development and release verification tooling lives
+outside the package.
+
+## First investigation
+
+`causift.record` runs a trusted script under the current Python interpreter. A normal exit
+produces one local [v1 JSON file](../adr/0006-first-execution-evidence.md). The
+`causift.evidence` module validates two files and compares their recorded fields independently
+of the runner. The [example](../../examples/README.md#first-investigation) exercises both
+commands and shows how to check one possible explanation with a controlled rerun.
 
 ## Design constraints
 
@@ -22,10 +30,8 @@ Development and release verification tooling lives outside the package.
 
 ## Open questions
 
-- Which pair of executions should the first workflow support, and which evidence can it safely
-  collect?
 - How should the project represent identity, ordering, provenance, and uncertainty across runs?
-- What redaction, retention, and validation guarantees must the first snapshot format provide?
+- How could a future format identify scripts or inputs while keeping sensitive paths private?
 - How should comparisons handle nondeterminism, missing evidence, and platform differences?
 
 Use [ADRs](../adr/README.md) when these choices are ready to be made.
