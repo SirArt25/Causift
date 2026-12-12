@@ -72,3 +72,6 @@ Run [actionlint](https://github.com/rhysd/actionlint) from the repository root a
 workflows. Verify external action pins against their upstream release tags and annotate them
 with the release version. Keep pull request workflows secret-free and use the read-only
 `pull_request` trigger for checks that execute contribution code.
+
+Causift uses the SHA-256 Git object format. When changing the checkout action, verify that it
+supports this format and can fetch the synthetic merge commit for a pull request.
