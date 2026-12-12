@@ -1,0 +1,34 @@
+name: Feature proposal
+description: Propose a capability or an improvement to the development workflow.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem statement
+      description: Describe what is difficult or missing today.
+    validations:
+      required: true
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Real-world use case
+      description: Describe the affected workflow using sanitized or synthetic details.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternative approaches
+  - type: textarea
+    id: benefit
+    attributes:
+      label: Expected benefit
+      description: Describe how you would tell whether the change helps.
+    validations:
+      required: true

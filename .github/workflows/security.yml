@@ -1,0 +1,41 @@
+name: Security
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@5a095e7a2014a4212f075830d4f7277575a9d098  # v7.3.1
+        with:
+          version: "0.10.12"
+          python-version: "3.11"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+          save-cache: ${{ github.event_name == 'push' }}
+      - name: Export locked dependencies with hashes
+        run: |
+          uv export --locked --all-groups --no-emit-project --output-file "$RUNNER_TEMP/requirements.txt"
+      - name: Audit Python dependencies
+        run: |
+          uv run --locked --group security pip-audit \
+            --disable-pip --require-hashes --requirement "$RUNNER_TEMP/requirements.txt"

@@ -1,0 +1,52 @@
+name: Bug report
+description: Report a reproducible problem with Causift or its development tooling.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a suspected security vulnerability, use the private reporting channel in
+        SECURITY.md. Remove credentials and other sensitive data from logs and examples.
+  - type: input
+    id: version
+    attributes:
+      label: Causift version
+      description: Include the output of causift --version or the Git revision.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and version
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      description: Include the output of python --version from the affected environment.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      description: Include the smallest safe example and the commands you ran.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized logs
+      render: text
