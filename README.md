@@ -11,12 +11,12 @@ across logs, machines, and artifacts. Causift aims to bring it together for inve
 
 ## Development status
 
-The project is in early development. The current package provides a CLI with help and version
-output. The first tagged release has yet to be prepared.
+The first working milestone records and compares two Python script runs. Causift saves the
+interpreter version, exit code, and one optional boolean environment setting in local JSON.
+The CLI reports observed changes. The first tagged release has yet to be prepared.
 
 Planned capabilities include:
 
-- Recording and inspecting executions.
 - Comparing environments, dependencies, and configuration provenance.
 - Detecting runtime divergence, performance regressions, and changes to side effects or artifacts.
 - Investigating plausible causes with supporting evidence and human-readable or machine-readable
@@ -28,7 +28,7 @@ separately.
 
 ## Local setup
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.10.12 or newer and use
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.13.13 or newer and use
 CPython 3.11 through 3.14. From the repository root:
 
 ```sh
@@ -39,6 +39,27 @@ uv run python -m causift --help
 ```
 
 The version command prints `causift 0.1.0`.
+
+## Try your first investigation
+
+The [sample validator](examples/first_investigation.py) checks a record that has a name but
+lacks a label. Run it twice, enabling the label requirement on the second run.
+
+```sh
+uv run causift record -o before.causift.json --flag CAUSIFT_EXAMPLE_REQUIRE_LABEL=0 examples/first_investigation.py
+uv run causift record -o after.causift.json --flag CAUSIFT_EXAMPLE_REQUIRE_LABEL=1 examples/first_investigation.py
+uv run causift diff before.causift.json after.causift.json
+```
+
+```text
+exit_code: 0 -> 1
+flags.CAUSIFT_EXAMPLE_REQUIRE_LABEL: false -> true
+```
+
+Both recordings succeed. The script rejects the record on its second run. The comparison exits with
+status `1` to signal differences, `0` for equal evidence, or `2` on error. Choose new output
+names for repeat runs. See the [walkthrough](examples/README.md#first-investigation) for a
+control run and instructions for your own scripts.
 
 ## Contributing
 

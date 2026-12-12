@@ -46,7 +46,7 @@ security = [
 ]
 
 [tool.uv]
-required-version = ">=0.10.12"
+required-version = ">=0.13.13"
 
 [tool.ruff]
 line-length = 100

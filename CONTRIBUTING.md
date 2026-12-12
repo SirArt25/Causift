@@ -7,7 +7,7 @@ Use [private vulnerability reporting](SECURITY.md) for security issues. Follow t
 
 ## Set up the project
 
-Install Git, [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.10.12 or newer, and
+Install Git, [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.13.13 or newer, and
 use CPython 3.11 through 3.14. Fork the repository if you lack write access, then clone your
 fork and add the project as `upstream`. In a maintainer clone, use `origin` for the project remote.
 
