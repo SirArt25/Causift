@@ -1,3 +1,4 @@
+import json
 import shutil
 import subprocess
 import sys
@@ -59,3 +60,44 @@ def test_invalid_argument(command: list[str], tmp_path: Path) -> None:
     assert result.returncode == 2
     assert result.stdout == ""
     assert "unrecognized arguments: --unknown-option" in result.stderr
+
+
+def test_first_investigation(command: list[str], tmp_path: Path) -> None:
+    script = Path(__file__).resolve().parents[2] / "examples" / "first_investigation.py"
+    version = ".".join(map(str, sys.version_info[:3]))
+    setting = "CAUSIFT_EXAMPLE_REQUIRE_LABEL"
+
+    def run(*args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [*command, *args], cwd=tmp_path, text=True, capture_output=True, timeout=10, check=False
+        )
+
+    for filename, value in (("before.json", 0), ("after.json", 1), ("control.json", 0)):
+        result = run("record", "-o", filename, "--flag", f"{setting}={value}", str(script))
+        assert result.returncode == 0, result.stderr
+        assert result.stdout == f"Recorded exit code {value} with Python {version}.\n"
+        assert result.stderr == ""
+        assert json.loads((tmp_path / filename).read_bytes()) == {
+            "schema_version": 1,
+            "exit_code": value,
+            "python_version": version,
+            "flags": {setting: bool(value)},
+        }
+
+    changed = run("diff", "before.json", "after.json")
+    assert changed.returncode == 1
+    assert changed.stdout == f"exit_code: 0 -> 1\nflags.{setting}: false -> true\n"
+    assert changed.stderr == ""
+
+    unchanged = run("diff", "before.json", "control.json")
+    assert unchanged.returncode == 0
+    assert unchanged.stdout == "No differences in recorded evidence.\n"
+    assert unchanged.stderr == ""
+
+    (tmp_path / "after.json").write_bytes(b'{"synthetic_private_text":1}')
+    invalid = run("diff", "before.json", "after.json")
+    assert invalid.returncode == 2
+    assert invalid.stdout == ""
+    assert "after:" in invalid.stderr
+    assert "synthetic_private_text" not in invalid.stderr
+    assert "Traceback" not in invalid.stderr
