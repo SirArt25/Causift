@@ -31,7 +31,8 @@ commands and shows how to check one possible explanation with a controlled rerun
 ## Open questions
 
 - How should the project represent identity, ordering, provenance, and uncertainty across runs?
-- How could a future format identify scripts or inputs while keeping sensitive paths private?
+- [ADR-0007](../adr/0007-script-content-fingerprints.md) proposes opt-in entry script
+  fingerprints. How should future formats identify other inputs while keeping paths private?
 - How should comparisons handle nondeterminism, missing evidence, and platform differences?
 
 Use [ADRs](../adr/README.md) when these choices are ready to be made.
