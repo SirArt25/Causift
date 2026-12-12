@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed for review with the first working milestone
+Accepted
 
 ## Context
 

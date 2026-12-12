@@ -6,8 +6,13 @@ This file tracks notable changes to Causift. It follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-12
+
 ### Added
 
+- Support for CPython 3.11–3.14 with no runtime dependencies.
+- Strict validation of local v1 JSON recordings up to 4096 bytes. Recordings exclude
+  script paths, arguments, standard streams and unrelated environment values.
 - Initial Python package and CLI with help and version output.
 - `causift record` runs a trusted Python script and saves local JSON evidence. `causift diff`
   reports changes in exit status, Python version, and an optional boolean environment setting.
