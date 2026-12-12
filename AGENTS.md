@@ -1,8 +1,9 @@
 # Causift contributor instructions
 
 Causift is an Apache 2.0 Execution Difference Debugger. Its purpose is to help engineers
-understand why executions differ using verifiable evidence. The package currently contains
-the CLI shell. Implement product capabilities only when the task calls for them.
+understand why executions differ using verifiable evidence. The CLI records and compares
+[local Python execution evidence](docs/adr/0006-first-execution-evidence.md). Implement product
+capabilities only when the task calls for them.
 
 ## Repository map
 
@@ -67,7 +68,7 @@ verified commit SHAs. Keep default CI permissions read-only or narrower.
 
 Use synthetic examples and sanitized diagnostics. Keep credentials, private keys, snapshots,
 and real execution evidence out of commits, test fixtures, logs, and public issue reports.
-Future collection and sharing must follow [SECURITY.md](SECURITY.md), including local storage,
+Collection and sharing must follow [SECURITY.md](SECURITY.md), including local storage,
 redaction before persistence, and explicit consent for telemetry.
 
 A change is done after running the relevant checks, reviewing the diff for unrelated files

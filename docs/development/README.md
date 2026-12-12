@@ -37,7 +37,8 @@ reports statements and branches, and enforces an 80% threshold for `causift`.
 
 GitHub Actions runs the test matrix on Linux for all declared Python versions. macOS and Windows
 jobs exercise the latest declared Python version. The packaging job installs the built wheel and
-source archive in clean environments outside the checkout and checks both CLI entry points.
+source archive in clean environments outside the checkout. It checks both CLI entry points
+and compares recordings of a synthetic script from each installed distribution.
 
 ## Dependency changes
 
