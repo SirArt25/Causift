@@ -1,0 +1,74 @@
+# Development
+
+Install the locked environment and run checks from the repository root.
+
+```sh
+uv sync --locked
+uv lock --check
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy src
+uv run pytest
+uv run pytest --cov=causift --cov-report=term-missing
+uv run pre-commit run --all-files
+uv build --no-sources
+uv run --locked python scripts/smoke_dist.py
+```
+
+Run `uv run ruff format .` to format your changes. Ruff checks import ordering, unused
+imports and variables, basic errors, modernization, bug-prone patterns, and common
+simplifications. Mypy applies strict mode to the production package from the Python 3.11
+baseline. If a future third-party type boundary needs an exception, keep it narrowly scoped
+and document the reason next to it.
+
+## Test categories
+
+Name test modules `test_*.py` and cases `test_*`, and mark tests by purpose.
+
+| Category | Scope | Command |
+| --- | --- | --- |
+| Unit | Focused behavior in one process | `uv run pytest -m unit` |
+| Integration | Collaboration with a tool or subprocess | `uv run pytest -m integration` |
+| End-to-end | User-facing entry points | `uv run pytest -m e2e` |
+
+Use fixtures to share setup, parametrization for related cases, and `tmp_path` for files. Prefer
+deterministic synthetic inputs. The coverage run traces subprocesses exercised by CLI tests,
+reports statements and branches, and enforces an 80% threshold for `causift`.
+
+GitHub Actions runs the test matrix on Linux for all declared Python versions. macOS and Windows
+jobs exercise the latest declared Python version. The packaging job installs the built wheel and
+source archive in clean environments outside the checkout and checks both CLI entry points.
+
+## Dependency changes
+
+Use `uv add --dev PACKAGE` for a justified development dependency or
+`uv lock --upgrade-package PACKAGE` to refresh a locked version. Keep runtime dependencies minimal.
+Review changes to both `pyproject.toml` and `uv.lock` when relevant and verify using
+`uv lock --check` and `uv sync --locked`. When changing CPython support, update package metadata,
+Ruff and mypy baselines as needed, the CI matrix, and documentation together.
+
+## Dependency audit
+
+Run these steps against public vulnerability data, using Python 3.11 to match the audit job.
+The export includes all dependency groups and wheel hashes. pip-audit evaluates environment
+markers for the Python version and platform it runs on. Dependabot complements this check with
+repository dependency monitoring once enabled. The build backend is included in the security
+group so its pinned release is audited too.
+
+```sh
+uv export --locked --all-groups --no-emit-project --output-file /tmp/causift-requirements.txt
+uv run --locked --group security --python 3.11 pip-audit \
+  --disable-pip --require-hashes --requirement /tmp/causift-requirements.txt
+```
+
+Use a writable temporary path on Windows. Triage audit failures by confirming the advisory and
+updating affected dependencies. Record the decision and scope if a temporary exception is
+needed. The all-files pre-commit check looks for private-key markers. GitHub secret scanning and
+push protection complement it with provider-aware patterns.
+
+## Workflow changes
+
+Run [actionlint](https://github.com/rhysd/actionlint) from the repository root after updating
+workflows. Verify external action pins against their upstream release tags and annotate them
+with the release version. Keep pull request workflows secret-free and use the read-only
+`pull_request` trigger for checks that execute contribution code.
