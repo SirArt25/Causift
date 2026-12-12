@@ -16,4 +16,4 @@ Keep historical decisions available so readers can understand earlier tradeoffs.
 | [0003](0003-select-python-as-initial-language.md) | Select Python as the initial language |
 | [0004](0004-adopt-src-package-layout.md) | Adopt the src package layout |
 | [0005](0005-select-development-toolchain.md) | Select the development toolchain |
-| [0006](0006-first-execution-evidence.md) | Record and compare Python execution evidence (proposed) |
+| [0006](0006-first-execution-evidence.md) | Record and compare Python execution evidence |

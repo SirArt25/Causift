@@ -11,9 +11,9 @@ across logs, machines, and artifacts. Causift aims to bring it together for inve
 
 ## Development status
 
-The first working milestone records and compares two Python script runs. Causift saves the
+Causift 0.1.0 records and compares two Python script runs. Causift saves the
 interpreter version, exit code, and one optional boolean environment setting in local JSON.
-The CLI reports observed changes. The first tagged release has yet to be prepared.
+The CLI reports observed changes. Equal observations do not establish identical executions.
 
 Planned capabilities include:
 
@@ -26,7 +26,31 @@ Python is the initial implementation language. The project follows an open-core 
 Apache 2.0 community edition. Any future commercial enterprise capabilities would be maintained
 separately.
 
-## Local setup
+## Install the first release
+
+Download the wheel or source archive and `SHA256SUMS` from the
+[v0.1.0 release](https://github.com/SirArt25/Causift/releases/tag/v0.1.0).
+Check the downloaded file against its SHA-256 digest. In the download directory, create
+an isolated environment with CPython 3.11–3.14.
+
+```sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install ./causift-0.1.0-py3-none-any.whl
+causift --version
+causift --help
+python -m causift --version
+```
+
+On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. To build from source,
+use `python -m pip install ./causift-0.1.0.tar.gz` in place of the wheel installation.
+Both version commands should print `causift 0.1.0`.
+
+Run only trusted scripts. Use a private directory with hard-link support. The timeout
+covers the direct Python process. Recordings omit script identity and arguments.
+Review the [local recording policy](SECURITY.md#local-recordings) before sharing files.
+
+## Local setup from a checkout
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.13.13 or newer and use
 CPython 3.11 through 3.14. From the repository root:

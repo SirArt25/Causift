@@ -2,8 +2,7 @@
 
 ## Supported versions
 
-Causift is in pre-release development. Maintainers triage security reports against the current
-`main` branch. Once published releases exist, the latest released minor line receives security
+Starting with 0.1.0, the latest released minor line receives security
 fixes in its latest patch unless a release note explicitly extends coverage. Older versions
 should upgrade to the latest supported release.
 
