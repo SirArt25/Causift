@@ -41,6 +41,39 @@ def verify(archive: Path, directory: Path) -> None:
         if "usage: causift" not in help_text or version_text != f"causift {__version__}\n":
             raise SystemExit(f"Unexpected CLI output from {archive.name}")
 
+    script = directory / "sample.py"
+    script.write_text("import os\nraise SystemExit(int(os.environ['SAMPLE_FLAG']))\n")
+    for value in (0, 1):
+        subprocess.run(
+            [
+                str(console),
+                "record",
+                "-o",
+                f"{value}.json",
+                "--flag",
+                f"SAMPLE_FLAG={value}",
+                str(script),
+            ],
+            cwd=directory,
+            env=env,
+            check=True,
+            timeout=10,
+        )
+    result = subprocess.run(
+        [str(python), "-m", "causift", "diff", "0.json", "1.json"],
+        cwd=directory,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
+    )
+    if (
+        result.returncode != 1
+        or result.stdout != "exit_code: 0 -> 1\nflags.SAMPLE_FLAG: false -> true\n"
+    ):
+        raise SystemExit(f"Unexpected investigation result from {archive.name}: {result.stderr}")
+
     print(f"Verified {archive.name}", flush=True)
 
 
