@@ -1,0 +1,37 @@
+# Python environments, builds, and tooling
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Local editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local secrets and execution evidence
+.env
+.env.*
+!.env.example
+.envrc
+.aws/
+.ssh/
+.netrc
+.pypirc
+*.pem
+*.key
+*.p12
+*.pfx
+.causift/
