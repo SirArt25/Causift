@@ -35,7 +35,7 @@ capabilities only when the task calls for them.
 
 ## Local checks
 
-Use CPython 3.11–3.14 and uv 0.10.12 or newer. Use Ruff's 100-character line length and
+Use CPython 3.11–3.14 and uv 0.13.13 or newer. Use Ruff's 100-character line length and
 strict mypy for production code. Add explicit argument and return types to public functions.
 
 ```sh

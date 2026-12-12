@@ -28,7 +28,7 @@ separately.
 
 ## Local setup
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.10.12 or newer and use
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.13.13 or newer and use
 CPython 3.11 through 3.14. From the repository root:
 
 ```sh
