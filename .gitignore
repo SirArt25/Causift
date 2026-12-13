@@ -21,6 +21,12 @@ htmlcov/
 .DS_Store
 Thumbs.db
 
+# Local Claude and Codex configuration and personal instructions
+.claude/
+.codex/
+CLAUDE.local.md
+AGENTS.override.md
+
 # Local secrets and execution evidence
 .env
 .env.*

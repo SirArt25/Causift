@@ -15,6 +15,10 @@ Causift 0.1.0 records and compares two Python script runs. Causift saves the
 interpreter version, exit code, and one optional boolean environment setting in local JSON.
 The CLI reports observed changes. Equal observations do not establish identical executions.
 
+The current checkout also supports opt-in entry-script fingerprints and guided investigations,
+listed under [Unreleased](CHANGELOG.md#unreleased). Its package version is still 0.1.0;
+the fingerprint examples below require the checkout rather than the released distribution.
+
 Planned capabilities include:
 
 - Comparing environments, dependencies, and configuration provenance.
@@ -123,6 +127,10 @@ flag change. In the retry case, the recorded evidence matches even as the total 
 Read [the contribution guide](CONTRIBUTING.md), [architecture notes](docs/architecture/README.md),
 and [code of conduct](CODE_OF_CONDUCT.md). Use GitHub issues for bugs and proposals. Report
 vulnerabilities through the private channel in [SECURITY.md](SECURITY.md).
+
+For work in this repository, start with [AGENTS.md](AGENTS.md) for the code map and behavior
+contracts, the [development guide](docs/development/README.md) for checks, and
+[architecture decisions](docs/adr/README.md) for the evidence formats and project conventions.
 
 ## License
 

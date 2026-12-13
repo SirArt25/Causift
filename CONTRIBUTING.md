@@ -41,6 +41,20 @@ avoiding a history rewrite. Keep `main` releasable and delete short-lived branch
 After confirming that your work is incorporated, delete your local branch. Git's `git branch -d`
 may refuse a squash-merged branch because the original commits are absent from `main`.
 
+## Local assistant files
+
+[AGENTS.md](AGENTS.md) is the shared contributor guide for this repository. Read it when
+working with Codex, Claude, or another coding assistant, and keep project-wide guidance there.
+
+Git ignores `.claude/`, `.codex/`, `CLAUDE.local.md`, and `AGENTS.override.md` at any depth
+for local settings, working state, and personal instructions. Shared `AGENTS.md` and
+`CLAUDE.md` files are not ignored. Keep secrets and real execution evidence out of assistant
+prompts and committed documentation; see [SECURITY.md](SECURITY.md).
+
+These are Git exclusions, not assistant access controls. They do not stop a tool from
+reading files or sending data externally, and they do not untrack files already committed.
+Use `git check-ignore -v PATH` to inspect a local file's matching rule.
+
 ## Write Conventional Commits
 
 Use `<type>[optional scope]: <description>` for commit subjects and pull request titles.
