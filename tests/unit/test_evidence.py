@@ -54,8 +54,8 @@ def test_reject_invalid_fields(field: str, value: object, tmp_path: Path) -> Non
 @pytest.mark.parametrize(
     ("raw", "message"),
     [
-        (b"[]", "four evidence fields"),
-        (b"{}", "four evidence fields"),
+        (b"[]", "schema_version and evidence fields"),
+        (b"{}", "schema_version and evidence fields"),
         (b'{"flags":{"A":true,"A":false}}', "duplicate"),
         (b'{"exit_code":1,"exit_code":2}', "duplicate"),
         (b"\xff", "UTF-8 JSON"),
@@ -92,3 +92,62 @@ def test_reject_pipe_without_waiting_for_writer(tmp_path: Path) -> None:
     os.mkfifo(path)
     with pytest.raises(EvidenceError, match="regular"):
         load(path)
+
+
+@pytest.mark.parametrize(
+    "script",
+    [
+        None,
+        [],
+        {},
+        {"extra": 1, "sha256": "a" * 64},
+        *(
+            {"sha256": v}
+            for v in [
+                None,
+                True,
+                0,
+                {},
+                [],
+                "",
+                "a" * 63,
+                "a" * 65,
+                "A" * 64,
+                "g" * 64,
+                "a" * 64 + "\n",
+            ]
+        ),
+    ],
+)
+def test_invalid_script(script: object, tmp_path: Path) -> None:
+    data = json.loads(Evidence(0, "3.11.0", {}, "a" * 64).to_json())
+    data["script"] = script
+    path = tmp_path / "invalid"
+    path.write_text(json.dumps(data))
+    with pytest.raises(EvidenceError, match="script"):
+        load(path)
+
+
+def test_versions(tmp_path: Path) -> None:
+    path = tmp_path / "record"
+    path.write_bytes(b'{"schema_version":1,"exit_code":0,"python_version":"3.11.0","flags":{}}')
+    assert load(path) == Evidence(0, "3.11.0", {})
+    item = Evidence(255, "123.123.123", {"A" * 64: False}, "f" * 64)
+    path.write_bytes(item.to_json().encode().ljust(MAX_BYTES))
+    assert load(path) == item
+    for raw in [
+        item.to_json().replace('"schema_version": 2', '"schema_version": 1'),
+        item.to_json().replace('"sha256":', '"sha256":0,"sha256":'),
+        item.to_json().replace('"schema_version": 2', '"schema_version": 3'),
+    ]:
+        path.write_text(raw)
+        with pytest.raises(EvidenceError):
+            load(path)
+    assert differences(
+        Evidence(0, "3.11.1", {"A": False}, "a" * 64), Evidence(1, "3.14.1", {"A": True}, "b" * 64)
+    ) == [
+        "exit_code: 0 -> 1",
+        "python_version: 3.11.1 -> 3.14.1",
+        "flags.A: false -> true",
+        "script.sha256: changed",
+    ]

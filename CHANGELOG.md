@@ -6,6 +6,17 @@ This file tracks notable changes to Causift. It follows
 
 ## [Unreleased]
 
+### Added
+
+- Opt-in entry-script SHA-256 fingerprints with `record --fingerprint-script`.
+- Strict v2 evidence and comparison with historical v1 recordings. Upgrade readers before
+  opting in. Default recordings remain v1.
+- A [second investigation](examples/README.md#second-investigation) with a controlled rerun.
+
+### Changed
+
+- CLI parsing errors omit rejected argument values.
+
 ## [0.1.0] - 2026-12-12
 
 ### Added

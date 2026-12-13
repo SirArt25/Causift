@@ -39,6 +39,15 @@ differ, return status 2 with a sanitized diagnostic and publish no evidence. A s
 failure cannot undo the child's side effects. Keep the existing timeout for the child
 and the existing no-overwrite publication mechanism. Never silently fall back to v1.
 
+Follow symlinks independently at each open. Check the opened descriptor for a regular
+file and reject short reads or detected size changes. Matching replacement contents
+are acceptable. Neither file identity nor a continuous snapshot is established.
+Concurrent writes can affect a single read. Both reads are outside the child timeout.
+A rename or deletion that leaves the original path unreadable fails collection.
+
+A successful hard link commits the completed recording. Report a subsequent cleanup
+failure with status 2 and explain that the recording was saved. Preserve that file.
+
 ### Recording format
 
 For opted-in runs, write schema version 2. This synthetic example shows all required fields.

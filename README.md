@@ -85,6 +85,25 @@ status `1` to signal differences, `0` for equal evidence, or `2` on error. Choos
 names for repeat runs. See the [walkthrough](examples/README.md#first-investigation) for a
 control run and instructions for your own scripts.
 
+## Compare entry-script contents (unreleased checkout)
+
+With the development checkout, use `--fingerprint-script` before the script name on both
+runs. Default recordings remain v1. Upgrade readers before opting in because the released
+0.1.0 CLI rejects v2. Existing recordings need no conversion.
+
+```sh
+uv run causift record -o first.causift.json --fingerprint-script app.py
+# Edit app.py and run again.
+uv run causift record -o second.causift.json --fingerprint-script app.py
+uv run causift diff first.causift.json second.causift.json
+```
+
+`script.sha256: changed` indicates different observed bytes. A mixed pair reports
+`script.sha256: unrecorded -> recorded` or the reverse. Both differences return 1.
+A digest can identify known source. Matching reads cannot prove what Python executed.
+See the [second investigation](examples/README.md#second-investigation) and
+[privacy guidance](SECURITY.md#script-fingerprints).
+
 ## Contributing
 
 Read [the contribution guide](CONTRIBUTING.md), [architecture notes](docs/architecture/README.md),

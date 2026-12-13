@@ -76,3 +76,10 @@ with the release version. Keep pull request workflows secret-free and use the re
 
 Causift uses the SHA-256 Git object format. When changing the checkout action, verify that it
 supports this format and can fetch the synthetic merge commit for a pull request.
+
+## Provenance verification
+
+Run `uv run pytest tests/unit/test_fingerprint.py` for exact-byte and filesystem cases.
+Use synthetic scripts and inject read failures instead of relying on account permissions.
+The distribution smoke check runs default, opt-in, mixed and control comparisons outside
+the checkout for each installed archive.

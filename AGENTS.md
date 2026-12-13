@@ -2,7 +2,8 @@
 
 Causift is an Apache 2.0 Execution Difference Debugger. Its purpose is to help engineers
 understand why executions differ using verifiable evidence. The CLI records and compares
-[local Python execution evidence](docs/adr/0006-first-execution-evidence.md). Implement product
+[local Python execution evidence](docs/adr/0006-first-execution-evidence.md) and optional
+[script fingerprints](docs/adr/0007-script-content-fingerprints.md). Implement product
 capabilities only when the task calls for them.
 
 ## Repository map
