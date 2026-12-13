@@ -40,6 +40,28 @@ jobs exercise the latest declared Python version. The packaging job installs the
 source archive in clean environments outside the checkout. It checks both CLI entry points
 and compares recordings of a synthetic script from each installed distribution.
 
+## Choose checks for a change
+
+Use the full suite above for changes spanning the package or release tooling. During
+development, start with the checks closest to the affected behavior:
+
+| Change | Focused verification |
+| --- | --- |
+| Evidence validation or comparison | `uv run pytest tests/unit/test_evidence.py tests/unit/test_fingerprint.py` |
+| Script execution or publication | `uv run pytest tests/integration/test_record.py tests/unit/test_fingerprint.py` |
+| CLI arguments, output, or statuses | `uv run pytest tests/unit/test_cli.py tests/e2e/test_cli.py` |
+| Guided investigations | `uv run pytest tests/e2e/test_deep_investigations.py` |
+| Packaging or entry points | Build and run `scripts/smoke_dist.py` using the commands above. |
+| Documentation or ignore rules | Check local links and documented behavior, run repository hygiene hooks, and verify exclusions with `git check-ignore`. |
+
+Changes to runtime behavior also need Ruff, strict mypy, and the broader test suite before
+completion. For documentation-only changes, runtime tests and distribution builds are
+usually unnecessary. Report exactly which checks ran and any failures or gaps.
+
+Keep [README.md](../../README.md), [AGENTS.md](../../AGENTS.md), examples, and relevant
+ADRs consistent when a contract changes. Distinguish released behavior from the checkout:
+the current package version remains 0.1.0 even though unreleased v2 support is implemented.
+
 ## Dependency changes
 
 Use `uv add --dev PACKAGE` for a justified development dependency or

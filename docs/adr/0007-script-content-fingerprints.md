@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted — implemented in the development checkout; not yet released.
 
 ## Context
 
@@ -16,8 +16,8 @@ files. The user must choose whether to collect it for each recording.
 
 ## Decision
 
-Add an explicit option before the script name. The following example describes a future
-CLI and requires a reader that supports v2.
+Add an explicit option before the script name. The following example works in the
+development checkout and requires a reader that supports v2.
 
 ```sh
 causift record -o before.json --fingerprint-script app.py
@@ -111,7 +111,7 @@ with candidate source files can hash them and test for a match. Review digests b
 sharing a recording. No source, path, arguments or additional environment values enter
 the evidence.
 
-### Acceptance tests for a future implementation
+### Acceptance tests
 
 - Compare identical bytes under different names and changed bytes at the same path,
   including changes only to spaces or line endings.
