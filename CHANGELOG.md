@@ -12,6 +12,8 @@ This file tracks notable changes to Causift. It follows
 - Strict v2 evidence and comparison with historical v1 recordings. Upgrade readers before
   opting in. Default recordings remain v1.
 - A [second investigation](examples/README.md#second-investigation) with a controlled rerun.
+- Three [guided investigations](examples/README.md#deep-investigations) that use controlled
+  reruns to distinguish identical diffs and expose a duplicate transaction.
 
 ### Changed
 

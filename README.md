@@ -104,6 +104,20 @@ A digest can identify known source. Matching reads cannot prove what Python exec
 See the [second investigation](examples/README.md#second-investigation) and
 [privacy guidance](SECURITY.md#script-fingerprints).
 
+## Investigate harder cases (unreleased checkout)
+
+Why do two failed imports show exactly the same diff? Can a successful retry silently
+inflate a total? Run all three [guided investigations](examples/README.md#deep-investigations)
+from the checkout root.
+
+```sh
+uv run python examples/deep_investigations.py
+```
+
+Compare the **strict only** rows to see which failure requires a code change as well as a
+flag change. In the retry case, the recorded evidence matches even as the total rises from
+600 to 800. The demo checks the sample programs' reports separately and explains each result.
+
 ## Contributing
 
 Read [the contribution guide](CONTRIBUTING.md), [architecture notes](docs/architecture/README.md),

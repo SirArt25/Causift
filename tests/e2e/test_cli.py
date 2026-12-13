@@ -1,9 +1,7 @@
 import hashlib
 import json
-import shutil
 import subprocess
 import sys
-import sysconfig
 from pathlib import Path
 
 import pytest
@@ -11,16 +9,6 @@ import pytest
 from causift import __version__
 
 pytestmark = pytest.mark.e2e
-
-
-@pytest.fixture(params=["console", "module"])
-def command(request: pytest.FixtureRequest) -> list[str]:
-    if request.param == "module":
-        return [sys.executable, "-m", "causift"]
-
-    executable = shutil.which("causift", path=sysconfig.get_path("scripts"))
-    assert executable is not None, "Install the project before running the CLI tests"
-    return [str(Path(executable).resolve())]
 
 
 def test_help(command: list[str], tmp_path: Path) -> None:
