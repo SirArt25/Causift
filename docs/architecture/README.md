@@ -17,6 +17,14 @@ produces one local [v1 JSON file](../adr/0006-first-execution-evidence.md). The
 of the runner. The [example](../../examples/README.md#first-investigation) exercises both
 commands and shows how to check one possible explanation with a controlled rerun.
 
+## Script provenance
+
+The recording coordinator optionally brackets the unchanged Python invocation with
+two SHA-256 reads. It stages v2 only when the observations agree. The reader validates
+the version-specific fields and normalizes both formats into one evidence object with
+an optional digest. Comparison reports availability or changed content after the flags
+without reopening a script. See [ADR-0007](../adr/0007-script-content-fingerprints.md).
+
 ## Design constraints
 
 - Start with concrete use cases and small typed interfaces. Introduce boundaries when the

@@ -39,6 +39,22 @@ sharing. The `diff` command reads up to 4096 bytes of UTF-8 JSON per file plus o
 detect oversize input. It rejects unknown fields, duplicate keys, and unsupported schemas.
 It never runs programs described in input files.
 
+## Script fingerprints
+
+Only `record --fingerprint-script` reads the entry file for fingerprinting. It streams
+exact bytes twice and adds only `script.sha256` to the v2 observations. The recorder
+stores no source copy and prints no digest. A digest links matching recordings and
+lets someone test candidate files, including guesses about embedded secrets. Hashing
+provides neither confidentiality nor anonymity. Avoid embedding credentials. Keep
+recordings private, review them before sharing and delete them when no longer needed.
+
+Use ordinary local regular files. Symlinks follow their target on each open. The child
+timeout excludes both reads, which may be slow on large files or stalled filesystems.
+Matching reads cannot rule out concurrent edits or temporary substitution. JSON validation
+cannot authenticate a recording. A failed second observation leaves child side effects
+intact. A crash or cleanup error can leave a temporary recording in the output directory.
+If cleanup fails after publication, check the saved file before retrying.
+
 ## Requirements for execution data handling
 
 - Minimize collected environment data. Persist only explicitly selected fields, and redact

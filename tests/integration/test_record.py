@@ -135,3 +135,100 @@ def test_abnormal_status_leaves_no_evidence(
     with pytest.raises(EvidenceError, match="signal|exit status"):
         record(tmp_path / "saved.json", script, [], {}, 10)
     assert list(tmp_path.iterdir()) == [script]
+
+
+@pytest.mark.parametrize(
+    ("operation", "message"),
+    [
+        ("p.unlink()", "after"),
+        ("p.rename('other')", "after"),
+        ("p.write_bytes(b'# changed')", "changed"),
+        ("q.write_bytes(b''); q.replace(p)", "changed"),
+        ("q.write_bytes(p.read_bytes()); q.replace(p)", None),
+    ],
+)
+def test_observations(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, operation: str, message: str | None
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    script = Path("entry.py")
+    script.write_text(
+        "from pathlib import Path\np=Path(__file__)\nq=Path('new')\n" + operation + "\n"
+    )
+    output = Path("saved")
+    if message:
+        with pytest.raises(EvidenceError, match=message):
+            record(output, script, [], {}, 10, fingerprint_script=True)
+        assert not output.exists()
+    else:
+        assert record(output, script, [], {}, 10, fingerprint_script=True).exit_code == 0
+    assert not list(tmp_path.glob("*.causift.json"))
+
+
+def test_opt_in_only(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    script = tmp_path / "entry.py"
+    script.write_text("raise SystemExit(17)")
+
+    def forbidden(*args: object) -> None:
+        pytest.fail("unexpected fingerprint")
+
+    monkeypatch.setattr("causift.record._fingerprint_script", forbidden)
+    assert record(tmp_path / "saved", script, [], {}, 10).exit_code == 17
+
+
+def test_cleanup_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    script = tmp_path / "entry.py"
+    script.touch()
+    output = tmp_path / "saved"
+
+    def denied(*args: object, **kwargs: object) -> None:
+        raise PermissionError("private")
+
+    monkeypatch.setattr(Path, "unlink", denied)
+    with pytest.raises(EvidenceError, match="evidence saved"):
+        record(output, script, [], {}, 10, fingerprint_script=True)
+    assert json.loads(output.read_bytes())["schema_version"] == 2
+
+
+@pytest.mark.parametrize("failed_read", [1, 2])
+def test_permission_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failed_read: int
+) -> None:
+    script = tmp_path / "private.py"
+    marker = script.with_suffix(".ran")
+    script.write_text("from pathlib import Path\nPath(__file__).with_suffix('.ran').touch()")
+    original = os.open
+    reads = 0
+
+    def deny(path: Path, mode: int) -> int:
+        nonlocal reads
+        if path != script:
+            return original(path, mode)
+        reads += 1
+        if reads == failed_read:
+            raise PermissionError("private")
+        return original(path, mode)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "open", deny)
+        with pytest.raises(EvidenceError, match="before" if failed_read == 1 else "after") as exc:
+            record(tmp_path / "output", script, [], {}, 10, fingerprint_script=True)
+    assert "private" not in str(exc.value)
+    assert marker.exists() == (failed_read == 2)
+    assert not (tmp_path / "output").exists()
+
+
+def test_same_bytes_different_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PRIVATE", "synthetic_private")
+    for name in ("a", "b"):
+        script = tmp_path / f"{name}.py"
+        script.write_bytes(b"import os\nprint(os.environ['PRIVATE'])\nraise SystemExit(17)")
+        output = tmp_path / name
+        result = record(
+            output, script, ["synthetic_private"], {"DEBUG": True}, 10, fingerprint_script=True
+        )
+        assert result.exit_code == 17
+        assert result.flags == {"DEBUG": True}
+        assert b"synthetic_private" not in output.read_bytes()
+        assert str(tmp_path) not in output.read_text()
+    assert (tmp_path / "a").read_bytes() == (tmp_path / "b").read_bytes()

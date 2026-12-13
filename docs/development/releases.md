@@ -38,3 +38,7 @@ changelog. The public contract includes documented CLI behavior and any document
    [PyPI Trusted Publishing](https://docs.pypi.org/trusted-publishers/). Use a dedicated GitHub
    Actions environment with approval, grant `id-token: write` only to the publish job, and
    publish the already verified artifacts. Test on TestPyPI before the first PyPI publication.
+
+For 0.2.0, also check the published 0.1.0 CLI in an isolated environment against new
+synthetic recordings. It should read default v1 files and reject opt-in v2 files with
+status 2. Include the reader upgrade order and digest recognition risk in release notes.

@@ -4,7 +4,7 @@ import json
 import os
 import re
 import stat
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 MAX_BYTES = 4096
@@ -21,14 +21,19 @@ class Evidence:
     python_version: str
     flags: dict[str, bool]
 
+    script_sha256: str | None = field(default=None, repr=False)
+
     def to_json(self) -> str:
-        """Serialize only the observations in the v1 contract."""
-        data = {
+        """Serialize the schema selected by fingerprint availability."""
+        data: dict[str, object] = {
             "schema_version": 1,
             "exit_code": self.exit_code,
             "python_version": self.python_version,
             "flags": self.flags,
         }
+        if self.script_sha256 is not None:
+            data["schema_version"] = 2
+            data["script"] = {"sha256": _digest(self.script_sha256)}
         return json.dumps(data, indent=2) + "\n"
 
 
@@ -53,24 +58,36 @@ def validate_flags(flags: object) -> dict[str, bool]:
     return flags.copy()
 
 
+def _digest(value: object) -> str:
+    if not isinstance(value, str) or not re.fullmatch("[0-9a-f]{64}", value):
+        raise EvidenceError("invalid script.sha256")
+    return value
+
+
 def _validate(data: object) -> Evidence:
-    if not isinstance(data, dict) or set(data) != {
-        "schema_version",
-        "exit_code",
-        "python_version",
-        "flags",
-    }:
-        raise EvidenceError("expected exactly the four evidence fields")
+    if not isinstance(data, dict) or "schema_version" not in data:
+        raise EvidenceError("expected schema_version and evidence fields")
     schema = data["schema_version"]
-    if type(schema) is not int or schema != 1:
-        raise EvidenceError("unsupported schema_version (expected 1)")
+    if type(schema) is not int or schema not in (1, 2):
+        raise EvidenceError("unsupported schema_version (expected 1 or 2)")
+    fields = {"schema_version", "exit_code", "python_version", "flags"}
+    digest = None
+    if schema == 2:
+        if set(data) != fields | {"script"}:
+            raise EvidenceError("expected exactly the five v2 evidence fields")
+        script = data["script"]
+        if not isinstance(script, dict) or set(script) != {"sha256"}:
+            raise EvidenceError("expected script object with only sha256")
+        digest = _digest(script["sha256"])
+    elif set(data) != fields:
+        raise EvidenceError("expected exactly the four evidence fields")
     code = data["exit_code"]
     if type(code) is not int or not 0 <= code <= 255:
         raise EvidenceError("exit_code must be an integer from 0 to 255")
     version = data["python_version"]
     if not isinstance(version, str) or not re.fullmatch(r"[0-9]{1,3}(\.[0-9]{1,3}){2}", version):
         raise EvidenceError("expected a three-part numeric python_version")
-    return Evidence(code, version, validate_flags(data["flags"]))
+    return Evidence(code, version, validate_flags(data["flags"]), digest)
 
 
 def load(path: Path) -> Evidence:
@@ -106,4 +123,11 @@ def differences(before: Evidence, after: Evidence) -> list[str]:
             left = "unrecorded" if old is None else json.dumps(old)
             right = "unrecorded" if new is None else json.dumps(new)
             changes.append(f"flags.{name}: {left} -> {right}")
+    if before.script_sha256 != after.script_sha256:
+        if before.script_sha256 is None:
+            changes.append("script.sha256: unrecorded -> recorded")
+        elif after.script_sha256 is None:
+            changes.append("script.sha256: recorded -> unrecorded")
+        else:
+            changes.append("script.sha256: changed")
     return changes

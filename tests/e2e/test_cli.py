@@ -1,8 +1,7 @@
+import hashlib
 import json
-import shutil
 import subprocess
 import sys
-import sysconfig
 from pathlib import Path
 
 import pytest
@@ -10,16 +9,6 @@ import pytest
 from causift import __version__
 
 pytestmark = pytest.mark.e2e
-
-
-@pytest.fixture(params=["console", "module"])
-def command(request: pytest.FixtureRequest) -> list[str]:
-    if request.param == "module":
-        return [sys.executable, "-m", "causift"]
-
-    executable = shutil.which("causift", path=sysconfig.get_path("scripts"))
-    assert executable is not None, "Install the project before running the CLI tests"
-    return [str(Path(executable).resolve())]
 
 
 def test_help(command: list[str], tmp_path: Path) -> None:
@@ -59,7 +48,8 @@ def test_invalid_argument(command: list[str], tmp_path: Path) -> None:
 
     assert result.returncode == 2
     assert result.stdout == ""
-    assert "unrecognized arguments: --unknown-option" in result.stderr
+    assert "invalid arguments" in result.stderr
+    assert "--unknown-option" not in result.stderr
 
 
 def test_first_investigation(command: list[str], tmp_path: Path) -> None:
@@ -101,3 +91,49 @@ def test_first_investigation(command: list[str], tmp_path: Path) -> None:
     assert "after:" in invalid.stderr
     assert "synthetic_private_text" not in invalid.stderr
     assert "Traceback" not in invalid.stderr
+
+
+def test_second_investigation(command: list[str], tmp_path: Path) -> None:
+    source = (Path(__file__).resolve().parents[2] / "examples/second_investigation.py").read_bytes()
+    assert source.count(b"minimum_score = 60") == 1
+
+    def run(*args: str, status: int = 0) -> str:
+        result = subprocess.run(
+            [*command, *args], cwd=tmp_path, capture_output=True, text=True, timeout=10
+        )
+        assert result.returncode == status
+        assert "synthetic_private" not in result.stdout + result.stderr
+        if status == 2:
+            assert not result.stdout and "Traceback" not in result.stderr
+            return result.stderr
+        assert not result.stderr
+        return result.stdout
+
+    option = "--fingerprint-script"
+    assert option in run("record", "--help")
+    for arg in [option + "=synthetic_private", "--timeout=synthetic_private"]:
+        run("record", "-o", "bad", arg, "entry.py", status=2)
+    assert "before execution" in run("record", "-o", "bad", option, "synthetic_private", status=2)
+    assert not (tmp_path / "bad").exists()
+    script = tmp_path / "entry.py"
+    for name, raw in [
+        ("before", source),
+        ("after", source.replace(b"= 60", b"= 80")),
+        ("control", source),
+        ("comment", source + b"# synthetic_private"),
+    ]:
+        script.write_bytes(raw)
+        run("record", "-o", name, option, script.name, "synthetic_private")
+        data = json.loads((tmp_path / name).read_bytes())
+        assert data["script"] == {"sha256": hashlib.sha256(raw).hexdigest()}
+        assert data["schema_version"] == 2
+        assert "synthetic_private" not in json.dumps(data)
+    run("record", "-o", "old", script.name, option)
+    script.unlink()
+    assert run("diff", "before", "after", status=1) == "exit_code: 0 -> 1\nscript.sha256: changed\n"
+    assert run("diff", "before", "control") == "No differences in recorded evidence.\n"
+    assert run("diff", "before", "comment", status=1) == "script.sha256: changed\n"
+    assert run("diff", "old", "before", status=1) == "script.sha256: unrecorded -> recorded\n"
+    assert run("diff", "before", "old", status=1) == "script.sha256: recorded -> unrecorded\n"
+    (tmp_path / "bad").write_text('{"schema_version":3}')
+    assert "before: unsupported" in run("diff", "bad", "old", status=2)
