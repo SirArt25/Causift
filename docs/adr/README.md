@@ -17,3 +17,4 @@ Keep historical decisions available so readers can understand earlier tradeoffs.
 | [0004](0004-adopt-src-package-layout.md) | Adopt the src package layout |
 | [0005](0005-select-development-toolchain.md) | Select the development toolchain |
 | [0006](0006-first-execution-evidence.md) | Record and compare Python execution evidence |
+| [0007](0007-script-content-fingerprints.md) | Compare opt-in script content fingerprints (proposed) |
