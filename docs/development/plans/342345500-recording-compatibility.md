@@ -48,16 +48,30 @@ sha256sum A.json B.json C.json D.json > initial.sha256
 
 ## Compare with both entry points
 
-For each row, use the indicated installation and file order. For example, run TC-05
-as follows. Capture the status immediately because differences return 1.
+Run the rows in table order. Capture each exit status because differences return 1
+and a v2 file must cause the released reader to exit with 2. Compare the printed
+messages with the expected results below.
 
 ```bash
-status=0
-candidate/bin/causift diff A.json C.json || status=$?
-test "$status" -eq 1
-status=0
-candidate/bin/python -m causift diff A.json C.json || status=$?
-test "$status" -eq 1
+while read -r reader before after expected; do
+  printf '%s %s -> %s\n' "$reader" "$before" "$after"
+  status=0
+  "$reader/bin/causift" diff "$before.json" "$after.json" || status=$?
+  test "$status" -eq "$expected"
+  status=0
+  "$reader/bin/python" -m causift diff "$before.json" "$after.json" || status=$?
+  test "$status" -eq "$expected"
+done <<'CASES'
+released A B 0
+released A C 2
+released C A 2
+candidate A B 0
+candidate A C 1
+candidate C A 1
+candidate C D 0
+candidate B C 1
+CASES
+sha256sum --check initial.sha256
 ```
 
 | Case | Reader | Before | After | Expected exit | Expected result |
@@ -78,14 +92,33 @@ test "$status" -eq 1
 - Rejections have empty stdout and identify the invalid side on stderr. All other
   comparisons have empty stderr. Keep paths, source and raw digests out of diagnostics.
 
-Run `sha256sum --check initial.sha256` after all comparisons. Remove the temporary
+Confirm all four checksums still match after the comparisons. Remove the temporary
 directory after recording sanitized results. If any check fails, record the case,
 investigate the discrepancy and rerun the matrix after correcting it. Keep the release
 check open until both entry points pass every row.
 
-## Completion checklist
+## Results on 2026-12-15
 
-- [ ] Verify the published wheel and install both builds separately.
-- [ ] Confirm the old reader accepts the candidate's default files and rejects v2.
-- [ ] Confirm the candidate reads historical v1 and reports both availability changes.
-- [ ] Record revisions, wheel hashes and all 16 outcomes without attaching recordings.
+All 16 comparisons passed on Linux with CPython 3.13.12 and uv 0.13.15. Each entry
+point returned the statuses below and matched the expected messages. The released
+reader rejected the additional v2 field on the correct side in TC-02 and TC-03.
+The candidate reported only the availability change in TC-05, TC-06 and TC-08.
+
+| Observed exit | TC-01 | TC-02 | TC-03 | TC-04 | TC-05 | TC-06 | TC-07 | TC-08 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `causift` | 0 | 2 | 2 | 0 | 1 | 1 | 0 | 1 |
+| `python -m causift` | 0 | 2 | 2 | 0 | 1 | 1 | 0 | 1 |
+
+| Build | Git commit | Wheel SHA-256 |
+| --- | --- | --- |
+| [v0.1.0](https://github.com/SirArt25/causift/releases/tag/v0.1.0) | `45d9bf2a6c39dc744d6a4aba4fa2c58584115e115fc36efd28463dc34841fde2` | `b06200fbe0f4193a411d665fd611bd273ae53c2e852649d933ee1633b9dfe06f` |
+| Development candidate | `8ac8f3a921b2e1af3cca1480cb4a43f0f6b17775ba3a778d8908442e29b571a7` | `f05fba4001744cad11c5364945ff20f2f0a71e8622e216f5149184293624eef4` |
+
+- [x] Verified the published wheel against SHA256SUMS and installed both builds separately.
+- [x] Confirmed that 0.1.0 accepts default v1 files and rejects opt-in v2.
+- [x] Confirmed that the candidate reads historical v1 and reports both availability changes.
+- [x] Verified each recording against its schema, checked for sensitive output and
+  confirmed all four files remained unchanged. No recordings are attached.
+
+These results cover the development build above. Repeat the checks if the reader or
+writer changes before the release.
