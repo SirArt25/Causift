@@ -96,7 +96,14 @@ when only documentation checks were needed.
 
 ## Changes and security
 
-Use a short-lived branch off `main` and Conventional Commits for commits and PR titles.
+For each ticket, create a new short-lived branch from the latest upstream `main` using
+`<type>/<ticket-id>-<short-description>`. Save the plan in
+`docs/development/plans/<ticket-id>-<short-description>.md`. Commit and push the plan
+to the ticket branch and verify the remote commit before implementation. Keep the ticket's
+code, tests, documentation, and verification results on that branch. Start a fresh branch
+for the next ticket.
+
+Use Conventional Commits for commits and PR titles.
 Squash PRs into `main`. Keep changes focused and document user-facing behavior, compatibility
 effects, and lasting decisions. Use the [ADR template](docs/adr/TEMPLATE.md) and keep
 changelog entries under `Unreleased` until a release.
