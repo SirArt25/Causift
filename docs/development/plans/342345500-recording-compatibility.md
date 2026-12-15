@@ -8,8 +8,8 @@ new recordings. The distribution smoke test exercises each build in isolation.
 
 Use Bash on Linux with GitHub CLI, uv, CPython 3.13 and GNU coreutils. Start in a clean
 checkout of the candidate revision. Use a private temporary directory on a filesystem
-with hard-link support. The development build still reports 0.1.0, so keep the wheels
-in separate directories and identify them by revision and SHA-256.
+with hard-link support. The original development build reported 0.1.0 before the version
+bump. Keep the wheels in separate directories and identify them by revision and SHA-256.
 
 ```bash
 set -eu

@@ -11,13 +11,10 @@ across logs, machines, and artifacts. Causift aims to bring it together for inve
 
 ## Development status
 
-Causift 0.1.0 records and compares two Python script runs. Causift saves the
+Causift 0.2.0 records and compares two Python script runs. Causift saves the
 interpreter version, exit code, and one optional boolean environment setting in local JSON.
+The recorder can also collect an opt-in entry-script fingerprint.
 The CLI reports observed changes. Equal observations do not establish identical executions.
-
-The current checkout also supports opt-in entry-script fingerprints and guided investigations,
-listed under [Unreleased](CHANGELOG.md#unreleased). Its package version is still 0.1.0;
-the fingerprint examples below require the checkout rather than the released distribution.
 
 Planned capabilities include:
 
@@ -30,25 +27,25 @@ Python is the initial implementation language. The project follows an open-core 
 Apache 2.0 community edition. Any future commercial enterprise capabilities would be maintained
 separately.
 
-## Install the first release
+## Install Causift 0.2.0
 
-Download the wheel or source archive and `SHA256SUMS` from the
-[v0.1.0 release](https://github.com/SirArt25/Causift/releases/tag/v0.1.0).
+Download the 0.2.0 wheel or source archive and its `SHA256SUMS` from
+[GitHub Releases](https://github.com/SirArt25/Causift/releases).
 Check the downloaded file against its SHA-256 digest. In the download directory, create
 an isolated environment with CPython 3.11–3.14.
 
 ```sh
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install ./causift-0.1.0-py3-none-any.whl
+python -m pip install ./causift-0.2.0-py3-none-any.whl
 causift --version
 causift --help
 python -m causift --version
 ```
 
 On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. To build from source,
-use `python -m pip install ./causift-0.1.0.tar.gz` in place of the wheel installation.
-Both version commands should print `causift 0.1.0`.
+use `python -m pip install ./causift-0.2.0.tar.gz` in place of the wheel installation.
+Both version commands should print `causift 0.2.0`.
 
 Run only trusted scripts. Use a private directory with hard-link support. The timeout
 covers the direct Python process. Recordings omit script identity and arguments.
@@ -66,7 +63,7 @@ uv run causift --version
 uv run python -m causift --help
 ```
 
-The version command prints `causift 0.1.0`.
+The version command prints `causift 0.2.0`.
 
 ## Try your first investigation
 
@@ -92,11 +89,11 @@ control run and instructions for your own scripts.
 In CI, [handle diff exit codes](examples/README.md#handle-diff-exit-codes-in-ci) to keep
 an expected difference from stopping a shell step running with `set -e`.
 
-## Compare entry-script contents (unreleased checkout)
+## Compare entry-script contents
 
-With the development checkout, use `--fingerprint-script` before the script name on both
-runs. Default recordings remain v1. Upgrade readers before opting in because the released
-0.1.0 CLI rejects v2. Existing recordings need no conversion.
+Use `--fingerprint-script` before the script name on both runs. Default recordings remain v1.
+Upgrade readers to Causift 0.2.0 before opting in because the 0.1.0 CLI rejects v2. Existing
+recordings need no conversion.
 
 ```sh
 uv run causift record -o first.causift.json --fingerprint-script app.py
@@ -107,11 +104,12 @@ uv run causift diff first.causift.json second.causift.json
 
 `script.sha256: changed` indicates different observed bytes. A mixed pair reports
 `script.sha256: unrecorded -> recorded` or the reverse. Both differences return 1.
-A digest can identify known source. Matching reads cannot prove what Python executed.
+Keep fingerprinted recordings private. A digest can identify known source, and matching
+reads cannot prove what Python executed.
 See the [second investigation](examples/README.md#second-investigation) and
 [privacy guidance](SECURITY.md#script-fingerprints).
 
-## Investigate harder cases (unreleased checkout)
+## Investigate harder cases
 
 Why do two failed imports show exactly the same diff? Can a successful retry silently
 inflate a total? Run all three [guided investigations](examples/README.md#deep-investigations)

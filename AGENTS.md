@@ -8,10 +8,8 @@ capabilities only when the task calls for them.
 
 ## Current scope and contracts
 
-- The released 0.1.0 CLI records v1 evidence. This checkout also implements opt-in v2
-  fingerprints; these are still under `Unreleased` in [CHANGELOG.md](CHANGELOG.md).
-  Package metadata remains 0.1.0 until the next release, so version output alone does not
-  distinguish the checkout from the release.
+- Causift 0.2.0 introduces opt-in v2 fingerprints. The 0.1.0 CLI records only v1 evidence.
+  See [CHANGELOG.md](CHANGELOG.md) for versioned changes.
 - `record` runs a trusted Python script with the current interpreter and saves its exit
   code, Python version, and at most one explicitly selected boolean environment flag.
   `--fingerprint-script` adds one digest after matching SHA-256 reads of the entry file

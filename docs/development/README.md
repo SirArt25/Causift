@@ -59,8 +59,8 @@ completion. For documentation-only changes, runtime tests and distribution build
 usually unnecessary. Report exactly which checks ran and any failures or gaps.
 
 Keep [README.md](../../README.md), [AGENTS.md](../../AGENTS.md), examples, and relevant
-ADRs consistent when a contract changes. Distinguish released behavior from the checkout:
-the current package version remains 0.1.0 even though unreleased v2 support is implemented.
+ADRs consistent when a contract changes. Use the changelog to distinguish released behavior
+from changes in the checkout.
 
 ## Dependency changes
 
