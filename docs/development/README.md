@@ -105,3 +105,7 @@ Run `uv run pytest tests/unit/test_fingerprint.py` for exact-byte and filesystem
 Use synthetic scripts and inject read failures instead of relying on account permissions.
 The distribution smoke check runs default, opt-in, mixed and control comparisons outside
 the checkout for each installed archive.
+
+For the 0.2.0 release, also run the
+[cross-version recording checks](plans/342345500-recording-compatibility.md)
+against the published 0.1.0 wheel.
