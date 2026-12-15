@@ -42,3 +42,22 @@ prepares the release that introduces opt-in script fingerprints. The prerequisit
   report only sanitized results.
 - Verify changed documentation links and examples, review the complete diff, and record
   local results and hosted checks separately.
+
+## Local results on 2026-12-15
+
+On Linux with uv 0.13.15 and CPython 3.13.12, the lockfile check, locked sync, Ruff, mypy,
+pre-commit, and whitespace checks passed. All 130 tests passed with 100% statement and
+branch coverage. The locked dependency audit on CPython 3.11.16 found no known vulnerabilities.
+Local documentation links and the first investigation, fingerprint comparison, guided
+investigations, and CI walkthrough passed, including the CI error exit.
+
+Built both 0.2.0 distributions from `fd8b5b13c39ff8593db7c3b589f2400c83dacfd93892bea8c311b5d683f2e404`.
+Both passed `scripts/smoke_dist.py` in separate environments and reported `causift 0.2.0`
+through both CLI entry points. The 0.2.0 wheel SHA-256 was
+`e8ab25e57fd549bb0dc085337c13b6a192c945131527aeb83fdb7baa6bbc3c15`.
+
+Verified the published 0.1.0 wheel against its `SHA256SUMS` and reran all eight
+[compatibility scenarios](342345500-recording-compatibility.md#compare-with-both-entry-points)
+with both entry points. All 16 comparisons matched the expected exit codes and messages.
+The recordings matched their expected schemas and stayed unchanged during the tests. The
+temporary recordings and environments were removed after verification.
