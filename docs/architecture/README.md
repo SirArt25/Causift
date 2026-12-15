@@ -47,9 +47,9 @@ the version-specific fields and normalizes both formats into one evidence object
 an optional digest. Comparison reports availability or changed content after the flags
 without reopening a script. See [ADR-0007](../adr/0007-script-content-fingerprints.md).
 
-This feature is implemented in the checkout and remains unreleased. Default recordings
-remain v1, and the released 0.1.0 reader rejects v2. The reader caps either format at
-4096 bytes and rejects duplicate keys, extra fields, unsupported versions, and invalid types.
+Causift 0.2.0 introduces opt-in fingerprints. Default recordings remain v1, and the
+0.1.0 reader rejects v2. The reader caps either format at 4096 bytes and rejects duplicate
+keys, extra fields, unsupported versions, and invalid types.
 Comparison order is exit code, Python version, sorted flag names, then fingerprint.
 Missing observations are reported as unrecorded rather than inferred values.
 

@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted — implemented in the development checkout; not yet released.
+Accepted. Introduced in Causift 0.2.0.
 
 ## Context
 
@@ -16,8 +16,8 @@ files. The user must choose whether to collect it for each recording.
 
 ## Decision
 
-Add an explicit option before the script name. The following example works in the
-development checkout and requires a reader that supports v2.
+Add an explicit option before the script name. The example requires Causift 0.2.0 or later
+to record and compare v2 evidence.
 
 ```sh
 causift record -o before.json --fingerprint-script app.py

@@ -6,14 +6,19 @@ This file tracks notable changes to Causift. It follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
 ### Added
 
 - Opt-in entry-script SHA-256 fingerprints with `record --fingerprint-script`.
-- Strict v2 evidence and comparison with historical v1 recordings. Upgrade readers before
-  opting in. Default recordings remain v1.
+- Strict v2 evidence and comparison with historical v1 recordings. Upgrade readers to 0.2.0
+  before opting in because 0.1.0 rejects v2. Default recordings remain v1 and existing
+  recordings need no conversion. Treat digests as sensitive because they can identify known
+  source. See the [fingerprint privacy guidance](SECURITY.md#script-fingerprints).
 - A [second investigation](examples/README.md#second-investigation) with a controlled rerun.
 - Three [guided investigations](examples/README.md#deep-investigations) that use controlled
   reruns to distinguish identical diffs and expose a duplicate transaction.
+- A [CI walkthrough](examples/README.md#handle-diff-exit-codes-in-ci) for handling `diff` exit codes.
 
 ### Changed
 

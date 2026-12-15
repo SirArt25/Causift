@@ -131,7 +131,7 @@ return 2 without publishing evidence. See [fingerprint privacy](../SECURITY.md#s
 ## Deep investigations
 
 Run three synthetic data-processing failures in one command from the checkout root.
-The [demo](deep_investigations.py) uses the unreleased fingerprint support.
+The [demo](deep_investigations.py) uses opt-in fingerprints introduced in Causift 0.2.0.
 
 ```sh
 uv run python examples/deep_investigations.py
