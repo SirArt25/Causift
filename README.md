@@ -89,6 +89,9 @@ status `1` to signal differences, `0` for equal evidence, or `2` on error. Choos
 names for repeat runs. See the [walkthrough](examples/README.md#first-investigation) for a
 control run and instructions for your own scripts.
 
+In CI, [handle diff exit codes](examples/README.md#handle-diff-exit-codes-in-ci) to keep
+an expected difference from stopping a shell step running with `set -e`.
+
 ## Compare entry-script contents (unreleased checkout)
 
 With the development checkout, use `--fingerprint-script` before the script name on both

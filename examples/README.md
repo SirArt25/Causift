@@ -37,6 +37,53 @@ The control exits with code `0`. The comparison prints `No differences in record
 and also returns `0`. These checks run through both CLI entry points in
 [the end-to-end test](../tests/e2e/test_cli.py).
 
+## Handle diff exit codes in CI
+
+With `set -e`, a standalone `causift diff` can stop a CI step on an expected difference.
+Capture the status immediately so the job can decide how to handle it. With `causift`
+on `PATH` and two recording paths in `before` and `after`, use this in a shell step.
+
+```sh
+set -eu
+status=0
+causift diff "$before" "$after" || status=$?
+case "$status" in
+    0) echo "Recorded evidence matches." ;;
+    1) echo "Recorded evidence differs." ;;
+    *) exit "$status" ;;
+esac
+```
+
+Reset `status` before each comparison. The shell runs the right side of `||` only when
+`diff` exits nonzero. This lets the step continue on a difference (1) and pass errors
+such as invalid evidence (2) back to CI. Using `|| true` would hide those errors.
+
+Run the [complete example](ci_diff.sh) from the checkout root with a POSIX shell and
+`mktemp`. It repeats the first investigation using a fresh private directory.
+
+```sh
+uv run --locked sh examples/ci_diff.sh
+```
+
+All three `record` commands return 0 because each saved a recording. The validator exits
+1 when it requires a label, and Causift saves that child status in `exit_code`. The first
+comparison matches the control (0). The second reports the changed exit code and flag (1).
+The example handles both and exits 0.
+
+To exercise the error path, run this command separately. It intentionally exits 2.
+
+```sh
+uv run --locked sh examples/ci_diff.sh --invalid
+```
+
+After the two comparisons, the example compares the baseline against `{}`, which lacks
+the required evidence fields. The CLI prints an error for the second file on standard error.
+
+Keep `TMPDIR` on a private local filesystem with hard-link support outside the job's
+artifact and cache paths. The example removes its directory on exit. Publish only
+explicitly selected reports and exclude recordings even if a job is interrupted.
+See [local recording guidance](../SECURITY.md#local-recordings).
+
 ## Second investigation
 
 From the checkout root, start with a fresh private directory. The setup refuses to reuse
